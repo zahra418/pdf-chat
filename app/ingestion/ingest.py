@@ -1,51 +1,31 @@
 """
-Step 1 - Ingestion: PDF -> clean text per page -> overlapping chunks.
+Step 1 - Ingestion: document -> clean text per unit -> overlapping chunks.
 
-Each chunk remembers which page it came from, so the final answer
-can cite its sources ("see page 4").
+Supported: PDF (pages), PowerPoint .pptx (slides), Word .docx and .txt/.md (sections).
+Reading each format lives in app/loaders.py; this file only does chunking.
+
+Each chunk remembers which page/slide/section it came from, so the final
+answer can cite its sources. Internally that number is always `page`.
 """
 
 import re
 from dataclasses import dataclass
 from typing import BinaryIO, List, Union
 
-from pypdf import PdfReader
+from app.ingestion.loaders import SUPPORTED, clean_text, load_document, unit_for  # noqa: F401
 
 
 @dataclass
 class Chunk:
     text: str
-    page: int        # 1-based page number
+    page: int        # 1-based page / slide / section number
     chunk_id: int
-
-
-def clean_text(text: str) -> str:
-    """Fix common PDF extraction noise."""
-    text = re.sub(r"-\n(\w)", r"\1", text)      # re-join hyphenated words
-    text = re.sub(r"\s*\n\s*", " ", text)        # line breaks -> spaces
-    text = re.sub(r"\s{2,}", " ", text)          # collapse whitespace
-    return text.strip()
-
-
-def load_pdf(source: Union[str, BinaryIO]) -> List[dict]:
-    """Return [{'page': 1, 'text': '...'}, ...], skipping empty pages."""
-    reader = PdfReader(source)
-    pages = []
-    for i, page in enumerate(reader.pages, start=1):
-        text = clean_text(page.extract_text() or "")
-        if text:
-            pages.append({"page": i, "text": text})
-    if not pages:
-        raise ValueError(
-            "No text found in this PDF. It may be a scanned image (needs OCR)."
-        )
-    return pages
 
 
 def chunk_pages(pages: List[dict], chunk_size: int = 800,
                 overlap: int = 150) -> List[Chunk]:
     """
-    Split each page into ~chunk_size-character chunks with overlap.
+    Split each unit into ~chunk_size-character chunks with overlap.
 
     Splits on sentence boundaries where possible so chunks don't cut
     sentences in half. Overlap keeps context that spans a boundary.
@@ -81,11 +61,18 @@ def chunk_pages(pages: List[dict], chunk_size: int = 800,
 
 def ingest(source: Union[str, BinaryIO], chunk_size: int = 800,
            overlap: int = 150) -> List[Chunk]:
-    return chunk_pages(load_pdf(source), chunk_size, overlap)
+    """Path to a .pdf/.pptx/.docx/.txt/.md file (or a PDF file object) -> chunks."""
+    return chunk_pages(load_document(source), chunk_size, overlap)
 
 
 if __name__ == "__main__":
+    # python -m app.ingest my_file.pptx
     import sys
-    for c in ingest(sys.argv[1])[:5]:
-        print(f"[page {c.page} | chunk {c.chunk_id} | {len(c.text)} chars]")
+    path = sys.argv[1]
+    chunks = ingest(path)
+    unit = unit_for(path)
+    units = sorted({c.page for c in chunks})
+    print(f"{len(chunks)} chunks from {len(units)} {unit}s: {units}\n")
+    for c in chunks:
+        print(f"[{unit} {c.page} | chunk {c.chunk_id} | {len(c.text)} chars]")
         print(c.text[:200], "...\n")

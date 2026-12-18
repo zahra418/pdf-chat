@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Saved document indexes
+.cache/
+
+# Evaluation output
+evaluation/results.json
+
+# Gradio temp files
+.gradio/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

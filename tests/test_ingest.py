@@ -4,7 +4,7 @@ import pytest
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
-from app.ingest import chunk_pages, clean_text, ingest
+from app.ingestion.ingest import chunk_pages, clean_text, ingest
 
 
 def make_pdf(pages_text):
