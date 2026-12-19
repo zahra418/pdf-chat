@@ -4,7 +4,7 @@
 
 Ask questions about your PDFs, slides and documents and get answers that cite the exact page, slide or section they came from. Everything runs **100% locally**: no API keys, and no data leaves your machine.
 
-![Demo](docs/Screenshot 2026-12-19 at 4.06.42 AM.png)
+![Demo](docs/Screenshot.png)
 
 ## Features
 
