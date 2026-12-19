@@ -72,7 +72,7 @@ ollama pull qwen2.5:7b
 **2. Install the project:**
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/zahra418/pdf-chat.git
 cd pdf-chat
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
