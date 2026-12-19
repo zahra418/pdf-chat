@@ -1,8 +1,10 @@
 # Chat with your documents (local RAG)
 
+![tests](https://github.com/zahra418/pdf-chat/actions/workflows/tests.yml/badge.svg)
+
 Ask questions about your PDFs, slides and documents and get answers that cite the exact page, slide or section they came from. Everything runs **100% locally**: no API keys, and no data leaves your machine.
 
-![Demo](docs/demo.gif)
+![Demo](docs/Screenshot 2026-12-19 at 4.06.42 AM.png)
 
 ## Features
 
@@ -87,6 +89,16 @@ Open http://127.0.0.1:7860, upload a document, and start asking.
 
 The first run downloads the embedding and reranker models (about 170 MB in total). After that, everything works offline.
 
+### Or run with Docker
+
+Keep Ollama running on your machine, then:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:7860. The image already contains the embedding and reranker models; only Qwen runs outside it, in Ollama. On Linux, start Ollama with `OLLAMA_HOST=0.0.0.0 ollama serve` so the container can reach it.
+
 ## Configuration
 
 Set these as environment variables, e.g. `OLLAMA_MODEL=qwen2.5:3b python -m app.ui`.
@@ -111,10 +123,11 @@ python -m app.generation.generator file.pdf                 # chat in the termin
 ## Tests
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-100 tests covering every format, search, reranking, citation checking, summaries and the web app. They use small stand-in models, so they run in a few seconds without Ollama or any downloads.
+100 tests covering every format, search, reranking, citation checking, summaries and the web app. They use small stand-in models, so they run in a few seconds without Ollama or any downloads. GitHub Actions runs them on every push, on Python 3.12 and 3.13.
 
 ## Project structure
 

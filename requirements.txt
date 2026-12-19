@@ -7,5 +7,4 @@ numpy>=1.26
 snowballstemmer>=2.2
 requests>=2.31
 gradio>=6.0
-pytest>=8.0
-reportlab>=4.0
+

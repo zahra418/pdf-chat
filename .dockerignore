@@ -1,0 +1,16 @@
+.git/
+.github/
+.venv/
+venv/
+.cache/
+.gradio/
+.pytest_cache/
+__pycache__/
+*.pyc
+tests/
+evaluation/
+data/
+docs/
+.vscode/
+.idea/
+.DS_Store
